@@ -13,5 +13,7 @@ services:
         generateValue: true
       - key: MONGODB_URI
         sync: false
+      - key: MONGODB_DATABASE
+        value: roomvibe
       - key: APP_ORIGIN
         sync: false

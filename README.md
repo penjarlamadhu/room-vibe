@@ -6,20 +6,24 @@ RoomVibe is a single-site room and roommate discovery app. The browser talks to 
 
 Requirements: Node.js 22 and a MongoDB database (local MongoDB or an Atlas cluster).
 
-1. Copy `.env.example` to `.env` and set `MONGODB_URI`.
+1. Copy `.env.example` to `.env` and set `MONGODB_URI` to a connection string that selects the `roomvibe` database. Keep the real URI in `.env` only; never paste it into source code or commit it.
 2. Generate a session secret with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"` and put it in `SESSION_SECRET`.
 3. Install and start:
 
    ```powershell
    npm.cmd install
-   node server.js
+   npm.cmd start
    ```
 
 4. Visit http://127.0.0.1:4173 and create your account. Switch to **Room Provider** to publish a listing. Use a different email to try the seeker account and connection flow.
 
+The app exits without starting its HTTP listener if `MONGODB_URI` is missing, unreachable, or does not select the configured `MONGODB_DATABASE`. Check `GET /api/health/db` after startup to confirm the database connection.
+
 The location and listing fixtures shown on localhost are only for the local preview; deployed hosts use the real database and start with no invented listings or accounts.
 
 ## Deploy to Render with MongoDB Atlas
+
+The Express server serves both the API and the static frontend from this project root, so one process starts both. It does not listen until it has connected to the configured MongoDB database. The database health endpoint is `GET /api/health/db`.
 
 The included `render.yaml` defines a Render web service and requests secrets in the Render dashboard. Connect the GitHub repository to Render and create the service from the Blueprint. Set:
 

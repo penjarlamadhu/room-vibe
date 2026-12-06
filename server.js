@@ -19,6 +19,7 @@ const root = __dirname;
 const production = process.env.NODE_ENV === 'production';
 const port = Number(process.env.PORT) || 4173;
 const mongoUri = process.env.MONGODB_URI;
+const databaseName = process.env.MONGODB_DATABASE || 'roomvibe';
 const sessionSecret = process.env.SESSION_SECRET;
 const sameSiteOrigin = process.env.APP_ORIGIN;
 const days = 24 * 60 * 60 * 1000;
@@ -27,6 +28,13 @@ if (production && (!mongoUri || !sessionSecret || sessionSecret.length < 32)) {
   throw new Error('MONGODB_URI and a SESSION_SECRET of at least 32 characters are required in production.');
 }
 if (!sessionSecret) console.warn('Using a temporary development session secret. Set SESSION_SECRET in .env.');
+
+mongoose.connection.on('error', error => {
+  console.error('MongoDB connection error:', error?.name || 'UnknownError');
+});
+mongoose.connection.on('disconnected', () => {
+  console.error('MongoDB connection disconnected.');
+});
 
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 60 },
@@ -93,15 +101,8 @@ app.use(helmet({ contentSecurityPolicy: { directives: {
 app.use(express.json({ limit: '32kb' }));
 app.use((req, _res, next) => { if (!req.body) req.body = {}; next(); });
 
-app.use(session({
-  name: 'roomvibe.sid',
-  secret: sessionSecret || crypto.randomBytes(32).toString('hex'),
-  store: mongoUri ? MongoStore.create({ mongoUrl: mongoUri, collectionName: 'sessions', ttl: 7 * 24 * 60 * 60 }) : undefined,
-  resave: false,
-  saveUninitialized: false,
-  rolling: true,
-  cookie: { httpOnly: true, secure: production, sameSite: 'lax', maxAge: days * 7 }
-}));
+let sessionHandler;
+app.use((req, res, next) => sessionHandler(req, res, next));
 
 app.use('/api', (req, res, next) => {
   if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
@@ -133,9 +134,16 @@ const requireProvider = asyncRoute(async (req, res, next) => {
 });
 
 app.get('/api/health', asyncRoute(async (_req, res) => {
-  if (!mongoUri || mongoose.connection.readyState !== 1) return res.status(503).json({ status: 'database_unavailable' });
+  if (mongoose.connection.readyState !== 1 || mongoose.connection.name !== databaseName) return res.status(503).json({ status: 'database_unavailable' });
   res.json({ status: 'ok' });
 }));
+
+app.get('/api/health/db', (_req, res) => {
+  if (mongoose.connection.readyState !== 1 || mongoose.connection.name !== databaseName) {
+    return res.status(503).json({ success: false, message: 'MongoDB connection unavailable', database: databaseName });
+  }
+  res.json({ success: true, message: 'MongoDB connected successfully', database: mongoose.connection.name });
+});
 
 app.post('/api/auth/register', authLimiter, asyncRoute(async (req, res) => {
   const name = cleanString(req.body.name, 60);
@@ -391,16 +399,41 @@ app.use(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/.e
 app.use(express.static(root, { index: 'index.html', dotfiles: 'deny', etag: true, maxAge: production ? '1h' : 0, setHeaders(res, filePath) { if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); } }));
 app.use('/api', (_req, res) => res.status(404).json({ error: 'That API route was not found.' }));
 app.use((error, _req, res, _next) => {
-  console.error('Request failed:', error.message);
+  console.error('Request failed:', error?.name || 'Error');
   if (res.headersSent) return;
   if (error.name === 'ValidationError' || error.name === 'CastError' || error instanceof multer.MulterError || ['Use JPG, PNG, WebP or AVIF room photos.', 'The selected file is not a supported image.'].includes(error.message)) return res.status(400).json({ error: 'Some submitted details are invalid. Use an image under 5 MB in JPG, PNG, WebP or AVIF format.' });
   if (error.code === 11000) return res.status(409).json({ error: 'An account with that email already exists.' });
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
+async function connectDatabase() {
+  if (!mongoUri?.trim()) throw new Error('MONGODB_URI is missing. Set it in the ignored .env file before starting RoomVibe.');
+  try {
+    await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 });
+  } catch {
+    throw new Error('MongoDB connection failed. Check the Atlas URI, database user/password, IP allowlist, DNS/SRV resolution, and network access. The URI was not logged.');
+  }
+  if (mongoose.connection.name !== databaseName) {
+    await mongoose.disconnect();
+    throw new Error(`MONGODB_URI must select the "${databaseName}" database.`);
+  }
+  console.log(`MongoDB connected successfully to database "${mongoose.connection.name}".`);
+}
+
 async function start() {
-  if (mongoUri) await mongoose.connect(mongoUri);
-  else console.warn('MONGODB_URI is not set. Account and listing APIs will be unavailable.');
+  await connectDatabase();
+  sessionHandler = session({
+    name: 'roomvibe.sid',
+    secret: sessionSecret || crypto.randomBytes(32).toString('hex'),
+    store: MongoStore.create({ client: mongoose.connection.getClient(), collectionName: 'sessions', ttl: 7 * 24 * 60 * 60 }),
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: { httpOnly: true, secure: production, sameSite: 'lax', maxAge: days * 7 }
+  });
   app.listen(port, '0.0.0.0', () => console.log(`RoomVibe is running on port ${port}`));
 }
-start().catch(error => { console.error('RoomVibe could not start:', error.message); process.exit(1); });
+start().catch(error => {
+  console.error('RoomVibe could not start:', error.message);
+  process.exitCode = 1;
+});
