@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f6f2" />
+    <meta name="description" content="Find a room that feels like you. Discover thoughtful shared homes and good-fit roommates with RoomVibe." />
+    <title>RoomVibe — find your kind of place</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#discover" aria-label="RoomVibe home"><span class="brand-mark">r<span>v</span></span><span>roomvibe</span></a>
+        <div class="mode-card">
+          <div class="mode-label">YOUR MODE</div>
+          <div class="mode-switch" role="group" aria-label="Choose your mode">
+            <button class="mode-option active" data-mode="seeker"><span>⌕</span> Seeker</button>
+            <button class="mode-option" data-mode="provider"><span>⌂</span> Provider</button>
+          </div>
+          <p id="mode-copy">Find a room and your people.</p>
+        </div>
+        <div class="nav-label">MENU</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-view="discover"><span class="nav-icon">⌕</span><span>Discover</span></button>
+          <button class="nav-item" data-view="my-listing"><span class="nav-icon">▤</span><span>My listing</span><span class="nav-badge hidden" id="listing-badge">1</span></button>
+          <button class="nav-item" data-view="connections"><span class="nav-icon">♡</span><span>Connections</span><span class="nav-badge" id="connection-badge">2</span></button>
+          <button class="nav-item" data-view="messages"><span class="nav-icon">▱</span><span>Messages</span><span class="nav-dot"></span></button>
+          <button class="nav-item" data-view="saved"><span class="nav-icon">☆</span><span>Saved rooms</span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-tip"><span class="tip-spark">✳</span><strong>Good things take a room.</strong><p>A little more you makes a better match.</p><button data-view="profile">Complete your profile <span>↗</span></button></div>
+          <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+          <button class="profile-mini" data-view="profile"><span class="avatar avatar-self">J</span><span class="profile-mini-copy"><strong>Jamie Parker</strong><small>Brooklyn, NY</small></span><span class="mini-more">···</span></button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb"><span>Home</span><b>/</b><strong id="breadcrumb-current">Discover</strong></div>
+          <div class="topbar-actions"><span class="today-note"><span class="status-dot"></span> Your next chapter starts here</span><button class="icon-button" id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">☼</button><button class="icon-button notification-button" aria-label="Notifications">♧<i></i></button><button class="outline-button auth-trigger" id="auth-trigger">Sign in</button><button class="avatar avatar-self top-avatar" data-view="profile" aria-label="Open profile">?</button></div>
+        </header>
+
+        <section class="view active" id="view-discover">
+          <div class="welcome-row"><div><div class="eyebrow"><span>✳</span> A better fit starts here</div><h1>Find a room that<br class="desktop-break" /> <em>feels like you.</em></h1><p class="welcome-subtitle">Good spaces. Good people. Your next chapter.</p></div><div class="welcome-doodle" aria-hidden="true">✳</div></div>
+          <div class="search-panel">
+            <label class="search-field location-field"><span class="field-icon">⌖</span><span class="field-content"><span class="field-label">WHERE</span><input id="search-input" value="Brooklyn, NY" placeholder="City, neighborhood, or ZIP" autocomplete="off" /></span><button id="clear-search" class="clear-search" aria-label="Clear location">×</button></label>
+            <div class="search-divider"></div>
+            <label class="search-field budget-field"><span class="field-icon">＄</span><span class="field-content"><span class="field-label">YOUR MONTHLY BUDGET</span><select id="budget-filter"><option value="">Any budget</option><option value="1200">Up to $1,200</option><option value="1600">Up to $1,600</option><option value="2000">Up to $2,000</option><option value="2500">Up to $2,500</option></select></span></label>
+            <div class="search-divider"></div>
+            <label class="search-field date-field"><span class="field-icon">▦</span><span class="field-content"><span class="field-label">MOVE-IN</span><select id="availability-filter"><option value="">Anytime</option><option value="now">Available now</option><option value="month">Within a month</option><option value="flexible">Flexible</option></select></span></label>
+            <button class="search-submit" id="search-button"><span>⌕</span> Find my room</button>
+          </div>
+          <div class="search-correction hidden" id="search-correction" role="status"></div>
+          <div class="content-heading"><div><span class="eyebrow small-eyebrow">CURATED FOR YOUR NEXT CHAPTER</span><h2 id="results-title">Rooms with a little <em>something.</em></h2></div><button class="filter-button" id="filters-button">☷ <span>Filters</span><i></i></button></div>
+          <div class="filter-chips" id="filter-chips"><button class="chip active" data-filter="all">✦ For you</button><button class="chip" data-filter="furnished">Furnished</button><button class="chip" data-filter="pets">Pet friendly</button><button class="chip" data-filter="private">Private room</button><button class="chip" data-filter="flexible">Flexible move-in</button><button class="chip clear-filters hidden" id="clear-filters">Clear all ×</button></div>
+          <div class="results-meta"><span id="result-count">Showing 6 thoughtful spaces</span><button class="sort-button" id="sort-button">Sort: <strong>Recommended</strong> <span>⌄</span></button></div>
+          <div class="room-grid" id="room-grid"></div>
+          <div class="empty-state hidden" id="empty-state"><span>⌕</span><h3>No rooms found just yet</h3><p>Try adjusting your search or clearing a filter. Your good fit is out there.</p><button class="primary-button" id="reset-search">Show all rooms</button></div>
+          <footer class="page-footer"><span>Made for the next chapter <b>✳</b></span><span>RoomVibe © 2026</span></footer>
+        </section>
+
+        <section class="view" id="view-my-listing"><div class="section-top"><div><div class="eyebrow"><span>✳</span> ROOM PROVIDER</div><h1>Your room,<br /><em>their new chapter.</em></h1><p class="welcome-subtitle">Share your space with someone who gets it.</p></div></div><div id="listing-content"></div></section>
+        <section class="view" id="view-connections"><div class="eyebrow"><span>✳</span> YOUR PEOPLE</div><h1>Good connections,<br /><em>good beginnings.</em></h1><p class="welcome-subtitle">A thoughtful hello can make a place feel like home.</p><div id="connections-content"></div></section>
+        <section class="view" id="view-messages"><div class="eyebrow"><span>✳</span> KEEP THE CONVERSATION GOING</div><h1>Little hellos,<br /><em>big possibilities.</em></h1><p class="welcome-subtitle">Messages with your connections live here.</p><div id="messages-content"></div></section>
+        <section class="view" id="view-saved"><div class="eyebrow"><span>✳</span> YOUR SHORTLIST</div><h1>Rooms worth<br /><em>coming back to.</em></h1><p class="welcome-subtitle">All the spaces you’ve saved in one spot.</p><div class="room-grid saved-grid" id="saved-grid"></div><div class="empty-state hidden" id="saved-empty"><span>☆</span><h3>Your shortlist starts here</h3><p>Tap the heart on a room that feels right and it’ll be waiting here.</p><button class="primary-button" data-view="discover">Explore rooms</button></div></section>
+        <section class="view" id="view-profile"><div class="eyebrow"><span>✳</span> A LITTLE ABOUT YOU</div><h1>Make it <em>you.</em></h1><p class="welcome-subtitle">A good profile helps the right people picture sharing a home with you.</p><div id="profile-content"></div></section>
+        <section class="view" id="view-settings"><div class="eyebrow"><span>✳</span> YOUR SPACE, YOUR WAY</div><h1>Settings &<br /><em>little details.</em></h1><p class="welcome-subtitle">Make RoomVibe feel like yours.</p><div id="settings-content"></div></section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog id="auth-dialog" class="form-dialog auth-dialog"><button class="dialog-close" data-close aria-label="Close sign in">×</button><div id="auth-content"></div></dialog>
+    <dialog id="detail-dialog" class="detail-dialog"><button class="dialog-close" data-close aria-label="Close details">×</button><div id="detail-content"></div></dialog>
+    <dialog id="form-dialog" class="form-dialog"><button class="dialog-close" data-close aria-label="Close form">×</button><div id="form-content"></div></dialog>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
